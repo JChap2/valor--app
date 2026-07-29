@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reset Password · Valor Christian Church App</title>
+  <style>
+    :root { --ink:#0D0805; --gold:#B77611; --cream:#FAF4E7; --text:#251E18; --muted:#6B6154; --border:#E7DFCD; --live:#C43D2E; --ok:#4E7A3A; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--cream); color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; }
+    .wrap { max-width:460px; margin:0 auto; padding:48px 22px; }
+    .eyebrow { text-transform:uppercase; letter-spacing:2px; font-size:12px; font-weight:700; color:var(--gold); margin:0; }
+    h1 { font-family:Georgia,"Times New Roman",serif; font-size:30px; margin:6px 0 8px; }
+    p.lede { color:var(--muted); margin:0 0 24px; }
+    label { display:block; font-size:12px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); margin:16px 0 6px; }
+    input { width:100%; min-height:50px; border:1px solid var(--border); border-radius:12px; padding:0 14px; font-size:16px; background:#fff; color:var(--text); }
+    button { width:100%; min-height:52px; margin-top:20px; border:0; border-radius:12px; background:var(--ink); color:#FDFAF1; font-size:16px; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.6; }
+    #msg { margin-top:16px; font-size:14px; }
+    #msg.err { color:var(--live); }
+    #msg.ok { color:var(--ok); }
+    footer { margin-top:32px; color:var(--muted); font-size:13px; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">Valor Christian Church</p>
+    <h1>Reset your password</h1>
+    <p class="lede">Choose a new password for your Valor app account.</p>
+
+    <form id="form">
+      <label for="pw">New password</label>
+      <input type="password" id="pw" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required />
+      <button type="submit" id="btn">Update password</button>
+    </form>
+    <p id="msg"></p>
+
+    <footer>After updating, return to the Valor app and sign in with your new password.</footer>
+  </div>
+
+  <script>
+    var msg = document.getElementById('msg');
+    var form = document.getElementById('form');
+    var btn = document.getElementById('btn');
+    var client = window.supabase.createClient(
+      'https://zkiojohdvlvspwwuwlom.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpraW9qb2hkdmx2c3B3d3V3bG9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MTk2NDksImV4cCI6MjEwMDQ5NTY0OX0.NqNoW8S5inXNQUCoqxSekXxlyZjYMiBh2EtJPYAqj-8'
+    );
+
+    function show(text, kind) { msg.textContent = text; msg.className = kind || ''; }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var pw = document.getElementById('pw').value;
+      if (pw.length < 8) { show('Password must be at least 8 characters.', 'err'); return; }
+      btn.disabled = true;
+      show('Updating…');
+      var res = await client.auth.updateUser({ password: pw });
+      btn.disabled = false;
+      if (res.error) {
+        show(res.error.message || 'Could not update password. The link may have expired — request a new one from the app.', 'err');
+      } else {
+        form.style.display = 'none';
+        show('Password updated! Return to the Valor app and sign in with your new password.', 'ok');
+      }
+    });
+  </script>
+</body>
+</html>
